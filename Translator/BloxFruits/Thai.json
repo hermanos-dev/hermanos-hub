@@ -39,9 +39,9 @@
         "title": "บูสต์ความเร็ว",
         "desc": "เปิดเพื่อเร่งความเร็วทันที"
       },
-      "Jump Power": {
-        "title": "พลังกระโดด",
-        "desc": "เปิดเพื่อเพิ่มพลังการกระโดด"
+      "Super Jump": {
+        "title": "ซูเปอร์จัมป์",
+        "desc": "กดกระโดดค้างเพื่อลอยขึ้น (PC / มือถือ)"
       },
       "Walk On Water": {
         "title": "เดินบนน้ำ",
@@ -172,6 +172,66 @@
       "Rejoin": { "title": "เข้าใหม่", "desc": "เข้าเซิร์ฟเวอร์เดิมอีกครั้ง" }
     },
   
+    "macro": {
+      "Enable Macro": {
+        "title": "เปิดมาโคร",
+        "desc": "เปิดใช้งานมาโคร"
+      },
+      "Section": { "title": "Section" },
+      "Hold Duration": { "title": "เวลากดค้าง", "desc": "วินาทีที่กดค้างปุ่มสกิล (โหมด Hold)" },
+      "Delete": { "title": "ลบ" },
+      "Skill Setting": { "title": "ตั้งค่าสกิล" },
+      "Add Skill Section": { "title": "เพิ่ม Section สกิล", "desc": "เพิ่ม Section สกิลใหม่ในลำดับคอมโบ" },
+      "Travel To Training Dummy": {
+        "title": "ไปหุ่นฝึกซ้อม",
+        "desc": "Tween ไปหุ่นฝึก Sea 3 (ปิดอัตโนมัติเมื่อถึง)"
+      },
+      "Smart Soru": {
+        "title": "Soru แบบฉลาด",
+        "desc": "TP เหนือหัวเป้าหมาย ก่อนสกิล"
+      },
+      "Status Overlay": { "title": "สถานะบนจอ" },
+      "Show Status Skill": {
+        "title": "แสดงสถานะสกิล",
+        "desc": "ข้อความสถานะและแถบคูลดาวน์"
+      },
+      "MACRO": { "title": "MACRO" },
+      "CONFIG SETTING": { "title": "CONFIG SETTING" },
+      "SETTING": { "title": "ตั้งค่า" },
+      "CONFIG": { "title": "โปรไฟล์" },
+      "Profile": { "title": "โปรไฟล์สกิล" },
+      "Profile Manage": { "title": "จัดการโปรไฟล์" },
+      "Import Macro Config": { "title": "นำเข้า Macro" },
+      "Skill Profile": {
+        "title": "เลือกโปรไฟล์",
+        "desc": "โหลดคอมโบสกิลที่บันทึกไว้"
+      },
+      "Profile Name": {
+        "title": "ชื่อโปรไฟล์",
+        "desc": "ใช้ตอนบันทึกโปรไฟล์ หรือตอนนำเข้า JSON ที่ไม่มีชื่อ"
+      },
+      "Save Profile": {
+        "title": "บันทึกโปรไฟล์",
+        "desc": "เซฟ Section สกิลปัจจุบันเป็นชื่อนี้"
+      },
+      "Copy Profile JSON": {
+        "title": "คัดลอก JSON",
+        "desc": "คัดลอกบล็อกสกิลเป็น JSON"
+      },
+      "Import JSON": {
+        "title": "วาง JSON",
+        "desc": "วาง JSON ที่ export มา"
+      },
+      "Import Profile": {
+        "title": "นำเข้าโปรไฟล์",
+        "desc": "ใช้ชื่อจาก JSON ถ้าไม่มีชื่อจึงใช้ชื่อในช่องโปรไฟล์"
+      },
+      "Delete Profile": {
+        "title": "ลบโปรไฟล์",
+        "desc": "ลบโปรไฟล์ที่เลือกอยู่ (ไม่สามารถลบ Default ได้)"
+      }
+    },
+
     "config": {
       "Config:": { "title": "ตั้งค่า:" },
       "Save Config": { "title": "บันทึกค่า", "desc": "บันทึกค่าปัจจุบัน" },
