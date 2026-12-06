@@ -12110,44 +12110,32 @@ type ConfigType__DARKLUA_TYPE_a={
     ab("UICorner",{CornerRadius=UDim.new(1,0)}),
     ab("UIStroke",{Color=Color3.fromRGB(255,255,255),Transparency=0.82,Thickness=1}),
     })
-    ab("Frame",{
-    Name="EyeRing",
+    local eyeIcon=ab("ImageLabel",{
+    Name="EyeIcon",
     AnchorPoint=Vector2.new(0.5,0.5),
     Position=UDim2.new(0.5,0,0.5,0),
-    Size=UDim2.new(0,14,0,9),
-    BackgroundColor3=Color3.fromRGB(210,216,230),
-    BorderSizePixel=0,
+    Size=UDim2.new(0,16,0,16),
+    BackgroundTransparency=1,
+    ScaleType=Enum.ScaleType.Fit,
+    ImageColor3=Color3.fromRGB(230,232,240),
     ZIndex=4,
     Parent=eyeBtn,
-    },{
-    ab("UICorner",{CornerRadius=UDim.new(1,0)}),
     })
-    ab("Frame",{
-    Name="Pupil",
-    AnchorPoint=Vector2.new(0.5,0.5),
-    Position=UDim2.new(0.5,0,0.5,0),
-    Size=UDim2.new(0,5,0,5),
-    BackgroundColor3=Color3.fromRGB(18,18,22),
-    BorderSizePixel=0,
-    ZIndex=5,
-    Parent=eyeBtn,
-    },{
-    ab("UICorner",{CornerRadius=UDim.new(1,0)}),
-    })
-    local eyeSlash=ab("Frame",{
-    Name="Slash",
-    AnchorPoint=Vector2.new(0.5,0.5),
-    Position=UDim2.new(0.5,0,0.5,0),
-    Size=UDim2.new(0,2,0,16),
-    Rotation=42,
-    BackgroundColor3=Color3.fromRGB(255,110,110),
-    BorderSizePixel=0,
-    Visible=true,
-    ZIndex=6,
-    Parent=eyeBtn,
-    },{
-    ab("UICorner",{CornerRadius=UDim.new(1,0)}),
-    })
+    local function applyLucide(img,names)
+    if type(aa.Icon)~="function"then return end
+    for _,name in ipairs(names)do
+    local ok,data=pcall(function()return aa.Icon(name)end)
+    if ok and type(data)=="table"and type(data[1])=="string"and type(data[2])=="table"then
+    local rect=data[2]
+    local off=rect.ImageRectPosition or rect.ImageRectOffset or Vector2.zero
+    local sz=rect.ImageRectSize or Vector2.zero
+    if img.Image~=data[1]then img.Image=data[1]end
+    if img.ImageRectOffset~=off then img.ImageRectOffset=off end
+    if img.ImageRectSize~=sz then img.ImageRectSize=sz end
+    return
+    end
+    end
+    end
     local function placeEye()
     local bounds=nameLbl.TextBounds
     local x=bounds and bounds.X or 36
@@ -12158,7 +12146,7 @@ type ConfigType__DARKLUA_TYPE_a={
     end
     local function renderName()
     setText(nameLbl,nameShown and(shownName~=""and shownName or"Player")or"*****")
-    eyeSlash.Visible=not nameShown
+    applyLucide(eyeIcon,nameShown and{"eye","eye-off"}or{"eye-off","eye"})
     placeEye()
     end
     aa.AddSignal(eyeBtn.MouseButton1Click,function()
@@ -12235,7 +12223,7 @@ type ConfigType__DARKLUA_TYPE_a={
     local middleRow=ab("Frame",{
     Name="MiddleRow",
     LayoutOrder=2,
-    Size=UDim2.new(1,0,0,214),
+    Size=UDim2.new(1,0,0,258),
     BackgroundTransparency=1,
     Parent=root,
     })
@@ -12438,6 +12426,80 @@ type ConfigType__DARKLUA_TYPE_a={
     local raceBadge=makeCircleBadge(1,Color3.fromRGB(132,204,22),Color3.fromRGB(32,52,20),"Race")
     local kenBadge=makeCircleBadge(2,Color3.fromRGB(56,189,248),Color3.fromRGB(14,36,56),"Instinct")
     
+    -- Equipped rings (two slots, under the accessory)
+    local ringRow=ab("Frame",{
+    Name="RingRow",
+    Position=UDim2.new(0,0,0,110),
+    Size=UDim2.new(1,0,0,46),
+    BackgroundTransparency=1,
+    Parent=leftCard,
+    },{
+    ab("UIListLayout",{
+    FillDirection=Enum.FillDirection.Horizontal,
+    SortOrder=Enum.SortOrder.LayoutOrder,
+    Padding=UDim.new(0,6),
+    }),
+    })
+    local ringSlots={}
+    for i=1,2 do
+    local card=ab("Frame",{
+    Name="RingSlot_"..i,
+    LayoutOrder=i,
+    Size=UDim2.new(0.5,-3,1,0),
+    BackgroundColor3=Color3.fromRGB(28,24,18),
+    BackgroundTransparency=0.08,
+    Parent=ringRow,
+    },{
+    ab("UICorner",{CornerRadius=UDim.new(0,7)}),
+    ab("UIGradient",{
+    Rotation=90,
+    Color=ColorSequence.new(Color3.fromRGB(180,120,48),Color3.fromRGB(24,22,18)),
+    Transparency=NumberSequence.new(0.72,0.18),
+    }),
+    })
+    local stroke=ab("UIStroke",{
+    Color=Color3.fromRGB(180,140,70),
+    Transparency=0.4,
+    Thickness=1.2,
+    Parent=card,
+    })
+    local grad=card:FindFirstChildOfClass("UIGradient")
+    ab("TextLabel",{
+    BackgroundTransparency=1,
+    Position=UDim2.new(0,4,0,2),
+    Size=UDim2.new(1,-8,0,10),
+    Text="RING",
+    FontFace=fontBold,
+    TextSize=8,
+    TextColor3=Color3.fromRGB(210,190,150),
+    TextXAlignment=Enum.TextXAlignment.Left,
+    Parent=card,
+    })
+    local icon=ab("ImageLabel",{
+    AnchorPoint=Vector2.new(0,0.5),
+    Position=UDim2.new(0,4,0.58,0),
+    Size=UDim2.new(0,26,0,26),
+    BackgroundTransparency=1,
+    ScaleType=Enum.ScaleType.Fit,
+    Parent=card,
+    })
+    local nameLbl=ab("TextLabel",{
+    BackgroundTransparency=1,
+    Position=UDim2.new(0,34,0,14),
+    Size=UDim2.new(1,-38,1,-16),
+    Text="Empty",
+    FontFace=fontBold,
+    TextSize=10,
+    TextColor3=Color3.fromRGB(245,245,250),
+    TextXAlignment=Enum.TextXAlignment.Left,
+    TextYAlignment=Enum.TextYAlignment.Center,
+    TextWrapped=true,
+    TextTruncate=Enum.TextTruncate.AtEnd,
+    Parent=card,
+    })
+    ringSlots[i]={Card=card,Stroke=stroke,Gradient=grad,Icon=icon,Name=nameLbl}
+    end
+    
     -- Bottom Detail Box inside Left Card (Race Tier + Ken V1/V2 + Dodges + Ken EXP bar)
     local detailBox=ab("Frame",{
     Name="DetailBox",
@@ -12584,11 +12646,17 @@ type ConfigType__DARKLUA_TYPE_a={
     Parent=rightCard,
     })
     
-    local bsList=ab("Frame",{
+    local bsList=ab("ScrollingFrame",{
     Name="BuildStatRows",
     Position=UDim2.new(0,0,0,30),
     Size=UDim2.new(1,0,1,-30),
     BackgroundTransparency=1,
+    BorderSizePixel=0,
+    ScrollBarThickness=3,
+    ScrollBarImageColor3=Color3.fromRGB(160,165,185),
+    CanvasSize=UDim2.new(0,0,0,0),
+    AutomaticCanvasSize=Enum.AutomaticSize.Y,
+    ScrollingDirection=Enum.ScrollingDirection.Y,
     Parent=rightCard,
     },{
     ab("UIListLayout",{
@@ -12612,9 +12680,43 @@ type ConfigType__DARKLUA_TYPE_a={
     Parent=rightCard,
     })
     
-    -- Pre-allocate 7 reusable Build Stat rows (zero allocations on refresh!)
+    local buildGroupHeaders={}
+    for i=1,5 do
+    local h=ab("Frame",{
+    Name="Group_"..i,
+    LayoutOrder=i,
+    Size=UDim2.new(1,0,0,20),
+    BackgroundTransparency=1,
+    Visible=false,
+    Parent=bsList,
+    })
+    local hIcon=ab("ImageLabel",{
+    AnchorPoint=Vector2.new(0,0.5),
+    Position=UDim2.new(0,0,0.5,0),
+    Size=UDim2.new(0,16,0,16),
+    BackgroundTransparency=1,
+    ScaleType=Enum.ScaleType.Fit,
+    Visible=false,
+    Parent=h,
+    })
+    local hName=ab("TextLabel",{
+    BackgroundTransparency=1,
+    Position=UDim2.new(0,20,0,0),
+    Size=UDim2.new(1,-20,1,0),
+    Text="",
+    FontFace=fontBold,
+    TextSize=12,
+    TextColor3=Color3.fromRGB(205,135,255),
+    TextXAlignment=Enum.TextXAlignment.Left,
+    TextTruncate=Enum.TextTruncate.AtEnd,
+    Parent=h,
+    })
+    buildGroupHeaders[i]={Frame=h,Icon=hIcon,Name=hName}
+    end
+    
+    -- Pre-allocate reusable Build Stat rows (accessory + up to 3 rings)
     local buildStatRows={}
-    for i=1,7 do
+    for i=1,24 do
     local r=ab("Frame",{
     Name="StatRow_"..i,
     LayoutOrder=i,
@@ -12909,13 +13011,13 @@ type ConfigType__DARKLUA_TYPE_a={
     refreshBtn.Position=UDim2.new(1,0,0,6)
     levelPill.AnchorPoint=Vector2.new(1,0)
     levelPill.Position=UDim2.new(1,-34,0,7)
-    middleRow.Size=UDim2.new(1,0,0,438)
+    middleRow.Size=UDim2.new(1,0,0,488)
     leftCard.AnchorPoint=Vector2.new(0,0)
     leftCard.Position=UDim2.new(0,0,0,0)
-    leftCard.Size=UDim2.new(1,0,0,208)
+    leftCard.Size=UDim2.new(1,0,0,258)
     rightCard.AnchorPoint=Vector2.new(0,0)
-    rightCard.Position=UDim2.new(0,0,0,216)
-    rightCard.Size=UDim2.new(1,0,1,-216)
+    rightCard.Position=UDim2.new(0,0,0,266)
+    rightCard.Size=UDim2.new(1,0,1,-266)
     badgesCol.Size=UDim2.new(0,188,0,104)
     weaponsRow.Size=UDim2.new(1,0,0,200)
     if weaponLayout then
@@ -12945,7 +13047,7 @@ type ConfigType__DARKLUA_TYPE_a={
     refreshBtn.Position=UDim2.new(1,0,0.5,0)
     levelPill.AnchorPoint=Vector2.new(1,0.5)
     levelPill.Position=UDim2.new(1,-34,0.5,0)
-    middleRow.Size=UDim2.new(1,0,0,214)
+    middleRow.Size=UDim2.new(1,0,0,258)
     leftCard.AnchorPoint=Vector2.new(0,0)
     leftCard.Position=UDim2.new(0,0,0,0)
     leftCard.Size=UDim2.new(0.48,-4,1,0)
@@ -12994,6 +13096,10 @@ type ConfigType__DARKLUA_TYPE_a={
     return s
     end
     
+    local ringHeaderColor=Color3.fromRGB(255,196,102)
+    local accHeaderColor=Color3.fromRGB(205,135,255)
+    local totalHeaderColor=Color3.fromRGB(74,222,128)
+    
     function ag.SetData(self,d)
     if type(d)~="table"then return end
     
@@ -13025,6 +13131,32 @@ type ConfigType__DARKLUA_TYPE_a={
     if accGrad then accGrad.Color=ColorSequence.new(RARITY_COLORS[0],Color3.fromRGB(24,24,30))end
     end
     setText(bsSourceLbl,"None")
+    end
+    
+    local rings=d.Rings or{}
+    local ringCount=#rings
+    if ringCount>0 then
+    setText(bsSourceLbl,ringCount==1 and"1 Ring"or(tostring(ringCount).." Rings"))
+    end
+    for i=1,2 do
+    local slot=ringSlots[i]
+    local ring=rings[i]
+    if ring then
+    setText(slot.Name,ring.ShortName or ring.Title or"Ring")
+    applySprite(slot.Icon,ring.Sprite)
+    local rCol=RARITY_COLORS[tonumber(ring.Rarity)or 3]or RARITY_COLORS[3]
+    if slot.Stroke.Color~=rCol then
+    slot.Stroke.Color=rCol
+    if slot.Gradient then slot.Gradient.Color=ColorSequence.new(rCol,Color3.fromRGB(24,22,18))end
+    end
+    else
+    setText(slot.Name,"Empty")
+    applySprite(slot.Icon,nil)
+    if slot.Stroke.Color~=RARITY_COLORS[0]then
+    slot.Stroke.Color=RARITY_COLORS[0]
+    if slot.Gradient then slot.Gradient.Color=ColorSequence.new(RARITY_COLORS[0],Color3.fromRGB(24,22,18))end
+    end
+    end
     end
     
     -- Race Badge & Detail
@@ -13059,23 +13191,60 @@ type ConfigType__DARKLUA_TYPE_a={
     local barCol=(ken.Version=="Instinct V2"or expRatio>=1)and Color3.fromRGB(74,222,128)or Color3.fromRGB(56,189,248)
     if kenBarFill.BackgroundColor3~=barCol then kenBarFill.BackgroundColor3=barCol end
     
-    -- Build Stats Rows (reuse pool)
-    local bStats=d.BuildStats or{}
+    -- Build Stats groups (accessory, then each equipped ring)
+    local groups=d.BuildGroups
+    if type(groups)~="table"then
+    groups={}
+    local flat=d.BuildStats or{}
+    if #flat>0 or(acc and acc.Name and acc.Name~="")then
+    groups[1]={
+    Title=(acc and acc.Name)or"Accessory",
+    Sprite=acc and acc.Sprite or nil,
+    Kind="Accessory",
+    Stats=flat,
+    }
+    end
+    end
+    local order=0
+    local statIdx=0
     local shown=0
-    for i=1,#buildStatRows do
-    local row=buildStatRows[i]
-    local item=bStats[i]
-    if item then
+    for gi=1,#buildGroupHeaders do
+    local header=buildGroupHeaders[gi]
+    local group=groups[gi]
+    if group then
+    order=order+1
+    header.Frame.LayoutOrder=order
+    header.Frame.Visible=true
+    applySprite(header.Icon,group.Sprite)
+    local hasIcon=group.Sprite~=nil
+    header.Name.Position=UDim2.new(0,hasIcon and 20 or 0,0,0)
+    header.Name.Size=UDim2.new(1,hasIcon and -20 or 0,1,0)
+    setText(header.Name,group.Title or"")
+    local hCol=group.Kind=="Total" and totalHeaderColor or(group.Kind=="Ring" and ringHeaderColor or accHeaderColor)
+    if header.Name.TextColor3~=hCol then header.Name.TextColor3=hCol end
+    local stats=group.Stats or{}
+    for si=1,#stats do
+    statIdx=statIdx+1
+    local row=buildStatRows[statIdx]
+    local item=stats[si]
+    if not row or not item then break end
     shown=shown+1
+    order=order+1
+    row.Frame.LayoutOrder=order
     row.Frame.Visible=true
     applySprite(row.Icon,item.Sprite)
     setText(row.Name,item.Name)
     setText(row.Value,item.Value)
+    end
     else
+    if header.Frame.Visible then header.Frame.Visible=false end
+    end
+    end
+    for i=statIdx+1,#buildStatRows do
+    local row=buildStatRows[i]
     if row.Frame.Visible then row.Frame.Visible=false end
     end
-    end
-    bsEmptyLbl.Visible=(shown==0)
+    bsEmptyLbl.Visible=(shown==0 and #groups==0)
     
     -- Weapons (4 slots)
     local weapons=d.Weapons or{}
@@ -17735,5 +17904,5 @@ type ConfigType__DARKLUA_TYPE_a={
     return h
     end
     
-    aa._buildProfileVer=2
+    aa._buildProfileVer=6
     return aa
