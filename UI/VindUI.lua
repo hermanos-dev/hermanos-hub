@@ -11836,7 +11836,7 @@ type ConfigType__DARKLUA_TYPE_a={
     Desc=af.Desc or nil,
     Locked=af.Locked or false,
     LockedTitle=af.LockedTitle,
-    Min=tonumber(af.Min)or 1,
+    Min=af.Min~=nil and tonumber(af.Min)or 1,
     Max=tonumber(af.Max)or 10,
     Step=tonumber(af.Step)or 1,
     Value=tonumber(af.Value),
@@ -11998,6 +11998,13 @@ type ConfigType__DARKLUA_TYPE_a={
     Gun=Color3.fromRGB(52,211,153),
     Fruit=Color3.fromRGB(244,63,94),
     }
+    
+    local MAX_RELIC_SLOTS=4
+    local MAX_BUILD_GROUPS=6
+    local MAX_STAT_ROWS=64
+    local MIDDLE_ROW_HEIGHT=348
+    local MIDDLE_ROW_HEIGHT_COMPACT=540
+    local LEFT_CARD_HEIGHT_COMPACT=336
     
     local function setText(lbl,val)
     local s=tostring(val or"")
@@ -12223,7 +12230,7 @@ type ConfigType__DARKLUA_TYPE_a={
     local middleRow=ab("Frame",{
     Name="MiddleRow",
     LayoutOrder=2,
-    Size=UDim2.new(1,0,0,258),
+    Size=UDim2.new(1,0,0,MIDDLE_ROW_HEIGHT),
     BackgroundTransparency=1,
     Parent=root,
     })
@@ -12235,7 +12242,7 @@ type ConfigType__DARKLUA_TYPE_a={
     BackgroundColor3=Color3.fromRGB(24,24,30),
     BackgroundTransparency=0.12,
     BorderSizePixel=0,
-    ClipsDescendants=true,
+    ClipsDescendants=false,
     Parent=middleRow,
     },{
     ab("UICorner",{CornerRadius=UDim.new(0,8)}),
@@ -12246,11 +12253,17 @@ type ConfigType__DARKLUA_TYPE_a={
     PaddingLeft=UDim.new(0,8),
     PaddingRight=UDim.new(0,8),
     }),
+    ab("UIListLayout",{
+    FillDirection=Enum.FillDirection.Vertical,
+    SortOrder=Enum.SortOrder.LayoutOrder,
+    Padding=UDim.new(0,8),
+    }),
     })
     
     -- Top visual area inside Left Card (Image 2 silhouette layout)
     local visualTop=ab("Frame",{
     Name="VisualTop",
+    LayoutOrder=1,
     Size=UDim2.new(1,0,0,108),
     BackgroundTransparency=1,
     Parent=leftCard,
@@ -12426,26 +12439,28 @@ type ConfigType__DARKLUA_TYPE_a={
     local raceBadge=makeCircleBadge(1,Color3.fromRGB(132,204,22),Color3.fromRGB(32,52,20),"Race")
     local kenBadge=makeCircleBadge(2,Color3.fromRGB(56,189,248),Color3.fromRGB(14,36,56),"Instinct")
     
-    -- Equipped rings (two slots, under the accessory)
+    -- Equipped relics (4 slots, under the accessory)
     local ringRow=ab("Frame",{
     Name="RingRow",
-    Position=UDim2.new(0,0,0,110),
-    Size=UDim2.new(1,0,0,46),
+    LayoutOrder=2,
+    Size=UDim2.new(1,0,0,102),
     BackgroundTransparency=1,
     Parent=leftCard,
     },{
-    ab("UIListLayout",{
+    ab("UIGridLayout",{
+    CellSize=UDim2.new(0.5,-4,0,46),
+    CellPadding=UDim2.new(0,5,0,5),
     FillDirection=Enum.FillDirection.Horizontal,
+    FillDirectionMaxCells=2,
     SortOrder=Enum.SortOrder.LayoutOrder,
-    Padding=UDim.new(0,6),
     }),
     })
     local ringSlots={}
-    for i=1,2 do
+    for i=1,MAX_RELIC_SLOTS do
     local card=ab("Frame",{
     Name="RingSlot_"..i,
     LayoutOrder=i,
-    Size=UDim2.new(0.5,-3,1,0),
+    Size=UDim2.new(0,0,0,0),
     BackgroundColor3=Color3.fromRGB(28,24,18),
     BackgroundTransparency=0.08,
     Parent=ringRow,
@@ -12468,9 +12483,9 @@ type ConfigType__DARKLUA_TYPE_a={
     BackgroundTransparency=1,
     Position=UDim2.new(0,4,0,2),
     Size=UDim2.new(1,-8,0,10),
-    Text="RING",
+    Text="RELIC",
     FontFace=fontBold,
-    TextSize=8,
+    TextSize=7,
     TextColor3=Color3.fromRGB(210,190,150),
     TextXAlignment=Enum.TextXAlignment.Left,
     Parent=card,
@@ -12489,7 +12504,7 @@ type ConfigType__DARKLUA_TYPE_a={
     Size=UDim2.new(1,-38,1,-16),
     Text="Empty",
     FontFace=fontBold,
-    TextSize=10,
+    TextSize=9,
     TextColor3=Color3.fromRGB(245,245,250),
     TextXAlignment=Enum.TextXAlignment.Left,
     TextYAlignment=Enum.TextYAlignment.Center,
@@ -12503,8 +12518,7 @@ type ConfigType__DARKLUA_TYPE_a={
     -- Bottom Detail Box inside Left Card (Race Tier + Ken V1/V2 + Dodges + Ken EXP bar)
     local detailBox=ab("Frame",{
     Name="DetailBox",
-    AnchorPoint=Vector2.new(0,1),
-    Position=UDim2.new(0,0,1,0),
+    LayoutOrder=3,
     Size=UDim2.new(1,0,0,84),
     BackgroundColor3=Color3.fromRGB(16,16,21),
     BackgroundTransparency=0.12,
@@ -12681,7 +12695,7 @@ type ConfigType__DARKLUA_TYPE_a={
     })
     
     local buildGroupHeaders={}
-    for i=1,5 do
+    for i=1,MAX_BUILD_GROUPS do
     local h=ab("Frame",{
     Name="Group_"..i,
     LayoutOrder=i,
@@ -12714,9 +12728,9 @@ type ConfigType__DARKLUA_TYPE_a={
     buildGroupHeaders[i]={Frame=h,Icon=hIcon,Name=hName}
     end
     
-    -- Pre-allocate reusable Build Stat rows (accessory + up to 3 rings)
+    -- Pre-allocate reusable Build Stat rows (total + accessory + relics)
     local buildStatRows={}
-    for i=1,24 do
+    for i=1,MAX_STAT_ROWS do
     local r=ab("Frame",{
     Name="StatRow_"..i,
     LayoutOrder=i,
@@ -13011,13 +13025,13 @@ type ConfigType__DARKLUA_TYPE_a={
     refreshBtn.Position=UDim2.new(1,0,0,6)
     levelPill.AnchorPoint=Vector2.new(1,0)
     levelPill.Position=UDim2.new(1,-34,0,7)
-    middleRow.Size=UDim2.new(1,0,0,488)
+    middleRow.Size=UDim2.new(1,0,0,MIDDLE_ROW_HEIGHT_COMPACT)
     leftCard.AnchorPoint=Vector2.new(0,0)
     leftCard.Position=UDim2.new(0,0,0,0)
-    leftCard.Size=UDim2.new(1,0,0,258)
+    leftCard.Size=UDim2.new(1,0,0,LEFT_CARD_HEIGHT_COMPACT)
     rightCard.AnchorPoint=Vector2.new(0,0)
-    rightCard.Position=UDim2.new(0,0,0,266)
-    rightCard.Size=UDim2.new(1,0,1,-266)
+    rightCard.Position=UDim2.new(0,0,0,LEFT_CARD_HEIGHT_COMPACT+8)
+    rightCard.Size=UDim2.new(1,0,1,-(LEFT_CARD_HEIGHT_COMPACT+8))
     badgesCol.Size=UDim2.new(0,188,0,104)
     weaponsRow.Size=UDim2.new(1,0,0,200)
     if weaponLayout then
@@ -13047,7 +13061,7 @@ type ConfigType__DARKLUA_TYPE_a={
     refreshBtn.Position=UDim2.new(1,0,0.5,0)
     levelPill.AnchorPoint=Vector2.new(1,0.5)
     levelPill.Position=UDim2.new(1,-34,0.5,0)
-    middleRow.Size=UDim2.new(1,0,0,258)
+    middleRow.Size=UDim2.new(1,0,0,MIDDLE_ROW_HEIGHT)
     leftCard.AnchorPoint=Vector2.new(0,0)
     leftCard.Position=UDim2.new(0,0,0,0)
     leftCard.Size=UDim2.new(0.48,-4,1,0)
@@ -13136,9 +13150,9 @@ type ConfigType__DARKLUA_TYPE_a={
     local rings=d.Rings or{}
     local ringCount=#rings
     if ringCount>0 then
-    setText(bsSourceLbl,ringCount==1 and"1 Ring"or(tostring(ringCount).." Rings"))
+    setText(bsSourceLbl,ringCount==1 and"1 Relic"or(tostring(ringCount).." Relics"))
     end
-    for i=1,2 do
+    for i=1,MAX_RELIC_SLOTS do
     local slot=ringSlots[i]
     local ring=rings[i]
     if ring then
@@ -13208,10 +13222,15 @@ type ConfigType__DARKLUA_TYPE_a={
     local order=0
     local statIdx=0
     local shown=0
-    for gi=1,#buildGroupHeaders do
-    local header=buildGroupHeaders[gi]
-    local group=groups[gi]
-    if group then
+    local headerIdx=0
+    for _,group in ipairs(groups)do
+    local stats=group.Stats or{}
+    if#stats==0 and group.Kind~="Total"then
+    continue
+    end
+    headerIdx=headerIdx+1
+    local header=buildGroupHeaders[headerIdx]
+    if not header then break end
     order=order+1
     header.Frame.LayoutOrder=order
     header.Frame.Visible=true
@@ -13219,10 +13238,13 @@ type ConfigType__DARKLUA_TYPE_a={
     local hasIcon=group.Sprite~=nil
     header.Name.Position=UDim2.new(0,hasIcon and 20 or 0,0,0)
     header.Name.Size=UDim2.new(1,hasIcon and -20 or 0,1,0)
-    setText(header.Name,group.Title or"")
+    local title=group.Title
+    if(not title or title=="")and group.Kind=="Accessory"and acc and acc.Name then
+    title=acc.Name
+    end
+    setText(header.Name,title or"")
     local hCol=group.Kind=="Total" and totalHeaderColor or(group.Kind=="Ring" and ringHeaderColor or accHeaderColor)
     if header.Name.TextColor3~=hCol then header.Name.TextColor3=hCol end
-    local stats=group.Stats or{}
     for si=1,#stats do
     statIdx=statIdx+1
     local row=buildStatRows[statIdx]
@@ -13233,12 +13255,16 @@ type ConfigType__DARKLUA_TYPE_a={
     row.Frame.LayoutOrder=order
     row.Frame.Visible=true
     applySprite(row.Icon,item.Sprite)
+    local hasStatIcon=item.Sprite~=nil
+    row.Name.Position=UDim2.new(0,hasStatIcon and 22 or 5,0,0)
+    row.Name.Size=UDim2.new(1,hasStatIcon and-76 or-59,1,0)
     setText(row.Name,item.Name)
     setText(row.Value,item.Value)
     end
-    else
-    if header.Frame.Visible then header.Frame.Visible=false end
     end
+    for i=headerIdx+1,#buildGroupHeaders do
+    local header=buildGroupHeaders[i]
+    if header.Frame.Visible then header.Frame.Visible=false end
     end
     for i=statIdx+1,#buildStatRows do
     local row=buildStatRows[i]
@@ -17904,5 +17930,5 @@ type ConfigType__DARKLUA_TYPE_a={
     return h
     end
     
-    aa._buildProfileVer=6
+    aa._buildProfileVer=10
     return aa
